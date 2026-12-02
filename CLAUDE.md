@@ -36,7 +36,7 @@ Ce qui est en place sur le serveur :
 - `/opt/n26-demo/server/relay.py` : lancé par le service systemd `n26-relay`, écoute sur `127.0.0.1:8090` ; Funnel lui transmet `/api`.
 - `/etc/n26-demo.env` (droits 600, hors dépôt) : `GEMINI_API_KEY`, et `GEMINI_MODEL` si l'on veut changer de modèle. Modèle par défaut : `gemini-3.5-flash-lite`.
 
-Mettre à jour : recopier `site/` (et `server/relay.py`, puis `systemctl restart n26-relay`) avec `scp`. Les fichiers copiés depuis Windows peuvent arriver avec des fins de ligne CRLF : passer `sed -i 's/$//'` sur `relay.py` et l'unité systemd.
+Mettre à jour : recopier `site/` (et `server/relay.py`, puis `systemctl restart n26-relay`) avec `scp`. Les fichiers copiés depuis Windows peuvent arriver avec des fins de ligne CRLF : passer `sed -i 's/\r$//'` sur `relay.py` et l'unité systemd.
 
 Retirer la démo : `tailscale funnel --https=8443 off`, puis `systemctl disable --now n26-relay`.
 
