@@ -1,0 +1,14 @@
+[Unit]
+Description=Relais Gemini de la démo Copilote
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/n26-demo/server/relay.py
+# /etc/n26-demo.env contient GEMINI_API_KEY=... (droits 600, jamais dans le dépôt)
+EnvironmentFile=-/etc/n26-demo.env
+DynamicUser=yes
+MemoryMax=64M
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
