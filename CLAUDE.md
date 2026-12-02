@@ -15,14 +15,14 @@ Soutenance devant le jury le vendredi 4 décembre 2026, 14h-19h30. La démo doit
 ## État du dépôt
 
 - `site/index.html` : l'application, en un seul fichier, sans dépendance. Logique de calcul en haut du script (`simulateYear`, `simulateLoan`, `fixedLoan`, `flexPayment`, `answer`), interface en dessous. Cinq écrans : Accueil, Copilote, Flow, Flex, Projets.
-- `site/manifest.webmanifest`, `site/sw.js`, `site/icon-*.png` : installation sur écran d'accueil et cache hors connexion (le service worker ne s'enregistre qu'en HTTPS).
+- `site/manifest.json`, `site/sw.js`, `site/icon-*.png` : installation sur écran d'accueil et cache hors connexion (le service worker ne s'enregistre qu'en HTTPS).
 - `server/relay.py` : relais entre le Copilote et Gemini (Python, bibliothèque standard), qui garde la clé API côté serveur. `python3 server/relay.py --check` lance sa vérification. `server/n26-relay.service` : son unité systemd, limitée à 64 Mo.
 - `scripts/check-server.sh` : diagnostic en lecture seule.
 - `Caddyfile`, `docker-compose.yml`, `scripts/deploy.sh` : ancien plan Docker, **non utilisé** (Docker n'est pas installé sur le serveur et le port 8080 y est pris par une autre application).
 
 Testé avec Chrome sans interface en formats tablette (1180 × 820) et téléphone (390 × 780) : aucun message d'erreur. Pas testé sur un vrai iPad. Les fichiers Docker n'ont jamais été exécutés.
 
-Le copilote est vocal : bouton micro (reconnaissance vocale du navigateur) et lecture à voix haute de la réponse quand la question a été dictée. Les questions libres passent par le relais vers Gemini (`api/ask`) ; si le relais ne répond pas (hors connexion, quota, délai de 9 s), la fonction `answer` et le tableau `FAQ` prennent le relais. Les questions proposées (boutons) gardent toujours leurs réponses préparées, pour que les chiffres montrés au jury soient sûrs. La voix n'a été testée qu'avec un micro simulé : à essayer avec une vraie voix sur la tablette, la lecture à voix haute sur iPad étant le point le plus fragile.
+Le copilote est vocal : bouton micro (reconnaissance vocale du navigateur) et lecture à voix haute de la réponse quand la question a été dictée. Les questions libres passent par le relais vers Gemini (`api/ask`), accompagnées des montants affichés à l'écran (fonction `context`) et des six derniers messages ; si le relais ne répond pas (hors connexion, quota, délai de 9 s), la fonction `answer` et le tableau `FAQ` prennent le relais. Les questions proposées (boutons) gardent toujours leurs réponses préparées, pour que les chiffres montrés au jury soient sûrs. La voix n'a été testée qu'avec un micro simulé : à essayer avec une vraie voix sur la tablette, la lecture à voix haute sur iPad étant le point le plus fragile.
 
 ## Déploiement (fait le 2 décembre 2026)
 
@@ -46,7 +46,7 @@ Contraintes :
 - Le serveur de jeu ne doit pas passer par Tailscale.
 - Demander à Mathieu avant d'ouvrir des ports ou de modifier le pare-feu.
 
-Limites connues : le manifeste est servi en `text/plain` et l'installation sur écran d'accueil n'a pas été testée sur tablette ; le relais plafonne à 20 questions par minute tous visiteurs confondus et 300 caractères par question.
+Limites connues : l'installation sur écran d'accueil n'a pas été testée sur tablette (le manifeste s'appelle `manifest.json` parce que Funnel servait `.webmanifest` en `text/plain`) ; le relais plafonne à 20 questions par minute tous visiteurs confondus et 300 caractères par question.
 
 ## Règles à garder
 

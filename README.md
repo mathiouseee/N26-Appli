@@ -7,7 +7,7 @@ Prototype web du projet « Copilote, Flow & Flex », réalisé pour l'Open Innov
 | Élément | Rôle |
 |---|---|
 | `site/index.html` | L'application web, en un seul fichier, sans dépendance ni serveur applicatif |
-| `site/manifest.webmanifest`, `site/sw.js`, icônes | Installation sur l'écran d'accueil d'une tablette et fonctionnement hors connexion (en HTTPS) |
+| `site/manifest.json`, `site/sw.js`, icônes | Installation sur l'écran d'accueil d'une tablette et fonctionnement hors connexion (en HTTPS) |
 | `Caddyfile`, `docker-compose.yml` | Service web statique sur le port 8080 |
 | `scripts/check-server.sh` | Diagnostic du serveur, en lecture seule |
 | `scripts/deploy.sh` | Mise en place et mise à jour sur le serveur |

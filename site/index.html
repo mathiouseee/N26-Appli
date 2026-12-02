@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Copilote">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Copilote, Flow & Flex – prototype étudiant</title>
@@ -209,6 +209,7 @@ const pct = v => Math.round(v * 100) + " %";
 const FAQ = [
   { k: ["reprendre","retirer","récupérer","recuperer","disponible"], q: "Puis-je reprendre l'argent de ma réserve ?", a: "Oui, à tout moment et sans frais. La réserve est à vous : Flow ne fait que la ranger. Si vous la videz, je vous préviens que votre versement fixe ne sera plus tenable." },
   { k: ["rémun","remun","intérêt","interet","rapporte","taux de la réserve"], q: "Ma réserve est-elle rémunérée ?", a: "Oui, à 1,50 % brut par an. Les intérêts sont calculés chaque mois sur le solde de la réserve." },
+  { k: ["classique","comparaison","comparer","traditionnel"], q: "Et avec un prêt classique ?", a: "Avec un prêt classique de même durée, la mensualité serait de 294 € chaque mois, y compris en février où vous n'avez encaissé que 500 €. Avec Flex, elle descend à 100 € ce mois-là." },
   { k: ["mensualité","mensualite","calcul","combien par mois"], q: "Comment est calculée ma mensualité Flex ?", a: "C'est un pourcentage de ce que vous encaissez dans le mois, ici 10 %. Elle ne descend jamais sous un plancher, qui couvre toujours les intérêts, et ne dépasse pas un plafond." },
   { k: ["creux","mauvais mois","baisse","moins gagné","moins gagne"], q: "Que se passe-t-il un mois creux ?", a: "Votre mensualité Flex baisse toute seule jusqu'au plancher, et le prêt dure un peu plus longtemps. Votre versement Flow, lui, ne change pas : c'est la réserve qui absorbe l'écart." },
   { k: ["emprunter","montant","maximum","6000","6 000"], q: "Combien puis-je emprunter ?", a: "Jusqu'à 6 000 €. La décision s'appuie sur douze mois d'encaissements sur votre compte, pas sur votre contrat de travail. Le prêt est accordé par un établissement de crédit partenaire." },
@@ -355,10 +356,18 @@ if (typeof document !== "undefined") {
 
   function go(tab) { state.tab = tab; render(); $("screen").scrollTop = 0; }
   const esc = t => t.replace(/[<>&]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
+  // Ce que Camille voit à l'écran, pour que le modèle réponde avec les mêmes montants que l'application.
+  function context() {
+    const p = state.p, d = simulateYear(p)[state.m], L = simulateLoan(p), F = fixedLoan(p.loan, p.rate, L.months);
+    return `Mois affiché : ${MONTHS[state.m].toLowerCase()}. Encaissements du mois : ${eur(d.inc)}. Charges mises de côté : ${eur(d.charges)}. `
+      + `Mensualité Flex du mois : ${eur(d.pay)}. Versement Flow : ${eur(d.flow)}. Réserve Flow en fin de mois : ${eur(d.reserve)}, dont ${eur(d.interestRes, 2)} d'intérêts depuis janvier. `
+      + `Prêt Flex : ${eur(p.loan)} empruntés, capital restant ${eur(d.capital)}, part des encaissements réglée à ${pct(p.share)}, durée estimée ${L.months} mois, intérêts au total ${eur(L.totalInt)}. `
+      + `Prêt classique de même durée : mensualité fixe de ${eur(F.pay)}.`;
+  }
   // Question libre : relais Gemini du serveur ; s'il ne répond pas (hors connexion, quota), réponse préparée.
   async function ask(text) {
     try {
-      const r = await fetch("api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text }), signal: AbortSignal.timeout(9000) });
+      const r = await fetch("api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, ctx: context(), hist: state.chat.slice(0, -2).slice(-6) }), signal: AbortSignal.timeout(9000) });
       const a = r.ok && (await r.json()).a;
       if (a) return a;
     } catch (e) {}
