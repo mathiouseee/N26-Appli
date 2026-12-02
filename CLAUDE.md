@@ -26,9 +26,9 @@ Le copilote est vocal : bouton micro (reconnaissance vocale du navigateur) et le
 
 ## Déploiement (fait le 2 décembre 2026)
 
-La démo est en ligne : https://ubuntu-4gb-fsn1-v2.taile30f0d.ts.net:8443
+La démo est en ligne : https://labo.taile30f0d.ts.net:8443
 
-Serveur : VPS Hetzner `ubuntu-4gb-fsn1-v2`, SSH root par Tailscale (`ssh root@100.110.173.94`) depuis le PC de Mathieu. La clé SSH du PC a une phrase secrète, chargée dans l'agent SSH de Windows : utiliser `C:\Windows\System32\OpenSSH\ssh.exe` et `scp.exe`, pas le ssh de Git Bash.
+Serveur : VPS Hetzner `ubuntu-4gb-fsn1-v2`, renommé `labo` dans Tailscale le 2 décembre (les adresses Funnel suivent ce nom ; l'ancienne configuration est sauvegardée dans `/root/serve-backup-2026-12-02.json`), SSH root par Tailscale (`ssh root@100.110.173.94`) depuis le PC de Mathieu. La clé SSH du PC a une phrase secrète, chargée dans l'agent SSH de Windows : utiliser `C:\Windows\System32\OpenSSH\ssh.exe` et `scp.exe`, pas le ssh de Git Bash.
 
 Ce qui est en place sur le serveur :
 
