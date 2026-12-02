@@ -18,11 +18,10 @@ Soutenance devant le jury le vendredi 4 décembre 2026, 14h-19h30. La démo doit
 - `site/manifest.json`, `site/sw.js`, `site/icon-*.png` : installation sur écran d'accueil et cache hors connexion (le service worker ne s'enregistre qu'en HTTPS).
 - `server/relay.py` : relais entre le Copilote et Gemini (Python, bibliothèque standard), qui garde la clé API côté serveur. `python3 server/relay.py --check` lance sa vérification. `server/n26-relay.service` : son unité systemd, limitée à 64 Mo.
 - `scripts/check-server.sh` : diagnostic en lecture seule.
-- `Caddyfile`, `docker-compose.yml`, `scripts/deploy.sh` : ancien plan Docker, **non utilisé** (Docker n'est pas installé sur le serveur et le port 8080 y est pris par une autre application).
 
-Testé avec Chrome sans interface en formats tablette (1180 × 820) et téléphone (390 × 780) : aucun message d'erreur. Pas testé sur un vrai iPad. Les fichiers Docker n'ont jamais été exécutés.
+Testé avec Chrome sans interface en formats tablette (1180 × 820) et téléphone (390 × 780) : aucun message d'erreur. Pas testé sur un vrai iPad.
 
-Le copilote est vocal : bouton micro (reconnaissance vocale du navigateur) et lecture à voix haute de la réponse quand la question a été dictée. Les questions libres passent par le relais vers Gemini (`api/ask`), accompagnées des montants affichés à l'écran (fonction `context`) et des six derniers messages ; si le relais ne répond pas (hors connexion, quota, délai de 9 s), la fonction `answer` et le tableau `FAQ` prennent le relais. Les questions proposées (boutons) gardent toujours leurs réponses préparées, pour que les chiffres montrés au jury soient sûrs. La voix n'a été testée qu'avec un micro simulé : à essayer avec une vraie voix sur la tablette, la lecture à voix haute sur iPad étant le point le plus fragile.
+Le copilote est vocal : bouton micro (reconnaissance vocale du navigateur) et lecture à voix haute de la réponse quand la question a été dictée (un bouton « Stop » apparaît pendant la lecture). Les questions libres passent par le relais vers Gemini (`api/ask`), accompagnées des montants affichés à l'écran (fonction `context`) et des six derniers messages ; si le relais ne répond pas (hors connexion, quota, délai de 9 s), la fonction `answer` et le tableau `FAQ` prennent le relais. Les questions proposées (boutons) gardent toujours leurs réponses préparées, pour que les chiffres montrés au jury soient sûrs. La voix n'a été testée qu'avec un micro simulé : à essayer avec une vraie voix sur la tablette, la lecture à voix haute sur iPad étant le point le plus fragile.
 
 ## Déploiement (fait le 2 décembre 2026)
 
@@ -32,7 +31,7 @@ Serveur : VPS Hetzner `ubuntu-4gb-fsn1-v2`, renommé `labo` dans Tailscale le 2 
 
 Ce qui est en place sur le serveur :
 
-- `/opt/n26-demo/site` : copie de `site/`, servie directement par Tailscale Funnel sur le port 8443 (HTTPS, sans nom de domaine, sans ouverture du pare-feu).
+- `/opt/n26-demo/site` : copie de `site/`, servie directement par Tailscale Funnel sur le port 8443 (HTTPS, sans nom de domaine, sans ouverture du pare-feu, sans Docker : il n'est pas installé sur le serveur).
 - `/opt/n26-demo/server/relay.py` : lancé par le service systemd `n26-relay`, écoute sur `127.0.0.1:8090` ; Funnel lui transmet `/api`.
 - `/etc/n26-demo.env` (droits 600, hors dépôt) : `GEMINI_API_KEY`, et `GEMINI_MODEL` si l'on veut changer de modèle. Modèle par défaut : `gemini-3.5-flash-lite`.
 

@@ -93,7 +93,7 @@
   .ask input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 12px 16px; font: inherit; }
   .ask button { border: 0; background: var(--teal); color: #fff; border-radius: 999px; padding: 0 18px; font-weight: 700; }
   .ask #mic { padding: 0 14px; background: var(--ink); }
-  .ask #mic.on { background: var(--warn); }
+  .ask #mic.on, .ask #stop { background: var(--warn); }
   .ask #mic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: middle; }
   .doc { border: 1px dashed var(--muted); border-radius: 12px; padding: 14px; background: #fff; font-size: 14px; }
   .doc .stamp { color: var(--warn); font-weight: 800; font-size: 12px; letter-spacing: .08em; }
@@ -142,7 +142,7 @@
       <div class="month"><button id="prev" aria-label="Mois précédent">‹</button><span id="mname"></span><button id="next" aria-label="Mois suivant">›</button><button class="info" id="info" aria-label="À propos de cette démonstration">i</button></div>
     </div>
     <div class="screen" id="screen"></div>
-    <form class="ask" id="ask" hidden><input id="q" placeholder="Posez une question au copilote" autocomplete="off"><button type="button" id="mic" hidden aria-label="Parler au copilote"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button>Envoyer</button></form>
+    <form class="ask" id="ask" hidden><input id="q" placeholder="Posez une question au copilote" autocomplete="off"><button type="button" id="stop" hidden>Stop</button><button type="button" id="mic" hidden aria-label="Parler au copilote"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button>Envoyer</button></form>
   </main>
   <div class="legal">Prototype étudiant, non affilié à N26. Données fictives.</div>
 </div>
@@ -383,8 +383,11 @@ if (typeof document !== "undefined") {
   function speak(t) {
     if (!("speechSynthesis" in window)) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; speechSynthesis.speak(u);
+    const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR";
+    if (t) { u.onstart = () => $("stop").hidden = false; u.onend = u.onerror = () => $("stop").hidden = true; }
+    speechSynthesis.speak(u);
   }
+  $("stop").onclick = () => { speechSynthesis.cancel(); $("stop").hidden = true; };
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   if (SR) {

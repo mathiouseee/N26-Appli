@@ -1,6 +1,0 @@
-:8080 {
-	encode gzip
-	header X-Robots-Tag "noindex, nofollow"
-	root * /srv/site
-	file_server
-}
