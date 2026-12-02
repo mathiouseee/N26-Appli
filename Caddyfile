@@ -1,17 +1,6 @@
-cours.{$DOMAIN} {
+:8080 {
 	encode gzip
-	basic_auth {
-		{$SITE_USER} {$SITE_PASSWORD_HASH}
-	}
+	header X-Robots-Tag "noindex, nofollow"
 	root * /srv/site
-	file_server
-}
-
-studio.{$DOMAIN} {
-	encode gzip
-	basic_auth {
-		{$SITE_USER} {$SITE_PASSWORD_HASH}
-	}
-	root * /srv/studio
 	file_server
 }

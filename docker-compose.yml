@@ -1,27 +1,10 @@
 services:
-  proxy:
+  demo:
     image: caddy:2
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      DOMAIN: ${DOMAIN}
-      SITE_USER: ${SITE_USER}
-      SITE_PASSWORD_HASH: ${SITE_PASSWORD_HASH}
+      - "8080:8080"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./site:/srv/site:ro
-      - ./studio/public:/srv/studio:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    mem_limit: 128m
-
-  # Le studio n'a pas encore de service applicatif : le proxy sert une page
-  # d'attente depuis studio/public. Quand son contenu sera défini, ajouter ici
-  # un service "studio" avec sa propre limite de mémoire, et remplacer le bloc
-  # file_server du Caddyfile par un reverse_proxy vers ce service.
-
-volumes:
-  caddy_data:
-  caddy_config:
+    mem_limit: 96m

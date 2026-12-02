@@ -4,24 +4,312 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Cours</title>
+<title>Copilote, Flow & Flex – prototype étudiant</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 4rem auto; padding: 0 1.25rem; line-height: 1.5; }
-  h1 { font-size: 2rem; margin-bottom: .25rem; }
-  p.lead { color: #666; margin-top: 0; }
-  ul { padding: 0; list-style: none; }
-  li { border: 1px solid #8884; border-radius: .5rem; padding: 1rem 1.25rem; margin: .75rem 0; }
-  li strong { display: block; }
-  li span { color: #666; font-size: .9rem; }
+  :root {
+    --ink: #1b1b1b; --ink2: #4a4a4a; --muted: #8c8c8c; --line: #e6e6e6;
+    --bg: #f4f5f5; --card: #ffffff; --teal: #36a18b; --teal-d: #0f5f52; --teal-l: #d7eee9; --warn: #e4572e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.4; }
+  button { font: inherit; cursor: pointer; }
+  .banner { background: var(--ink); color: #fff; font-size: 13px; padding: 8px 16px; text-align: center; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 400px minmax(0, 1fr); gap: 40px; align-items: start; max-width: 1280px; margin: 0 auto; padding: 28px 24px 40px; }
+  .side h1 { font-size: 40px; line-height: 1.05; margin: 12px 0 8px; }
+  .side p.lead { font-size: 18px; color: var(--teal-d); margin: 0 0 20px; }
+  .side h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 24px 0 8px; }
+  .side ul { margin: 0; padding-left: 18px; color: var(--ink2); }
+  .side li { margin: 6px 0; }
+  .pill { display: inline-block; background: var(--ink); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; }
+  .note { background: var(--card); border-radius: 14px; padding: 16px 18px; color: var(--ink2); font-size: 15px; }
+  .note strong { color: var(--ink); }
+
+  .phone { background: var(--card); border-radius: 36px; box-shadow: 0 18px 50px rgba(0,0,0,.14); height: 780px; display: flex; flex-direction: column; overflow: hidden; border: 8px solid var(--ink); }
+  .top { padding: 18px 20px 10px; display: flex; justify-content: space-between; align-items: center; }
+  .top .who { font-weight: 700; font-size: 18px; }
+  .month { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .month button { border: 1px solid var(--line); background: #fff; border-radius: 999px; width: 30px; height: 30px; }
+  .month span { min-width: 78px; text-align: center; font-weight: 600; }
+  .screen { flex: 1; overflow-y: auto; padding: 4px 16px 16px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: #fff; }
+  .tabs button { border: 0; background: none; padding: 12px 0 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .tabs button.on { color: var(--teal-d); box-shadow: inset 0 3px 0 var(--teal); }
+
+  .card { background: var(--bg); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+  .card.teal { background: var(--teal); color: #fff; }
+  .card.alert { background: var(--teal-l); color: var(--teal-d); }
+  .label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .card.teal .label { color: #fff; opacity: .85; }
+  .big { font-size: 34px; font-weight: 800; line-height: 1.1; margin: 2px 0; }
+  .sub { font-size: 13px; color: var(--ink2); }
+  .card.teal .sub { color: #fff; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .row:last-child { border-bottom: 0; }
+  .row b { font-weight: 700; white-space: nowrap; }
+  .bar { height: 8px; border-radius: 4px; background: #e9ebeb; overflow: hidden; margin: 6px 0 2px; }
+  .bar i { display: block; height: 100%; background: var(--teal); border-radius: 4px; }
+  .bar.dark i { background: var(--ink); }
+  h3 { font-size: 20px; margin: 12px 0 2px; }
+  .btn { border: 0; background: var(--ink); color: #fff; border-radius: 999px; padding: 11px 18px; font-weight: 600; width: 100%; margin-top: 8px; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .ok { color: var(--teal-d); font-weight: 700; } .ko { color: var(--warn); font-weight: 700; }
+  label.sl { display: block; font-size: 14px; margin: 12px 0 2px; }
+  label.sl b { float: right; }
+  input[type=range] { width: 100%; accent-color: var(--teal); }
+  svg { display: block; width: 100%; height: auto; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); margin-top: 4px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  .chat { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+  .msg { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 15px; }
+  .msg.bot { background: var(--bg); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.me { background: var(--ink); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .chips button { border: 1px solid var(--teal); color: var(--teal-d); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; }
+  .ask { display: flex; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--line); }
+  .ask[hidden] { display: none; }
+  .ask input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; font: inherit; }
+  .ask button { border: 0; background: var(--teal); color: #fff; border-radius: 999px; padding: 0 16px; font-weight: 700; }
+  .doc { border: 1px dashed var(--muted); border-radius: 12px; padding: 14px; background: #fff; font-size: 14px; }
+  .doc .stamp { color: var(--warn); font-weight: 800; font-size: 12px; letter-spacing: .08em; }
+  .small { font-size: 12px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); } td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+
+  @media (max-width: 1100px) { .stage { grid-template-columns: 1fr; max-width: 440px; gap: 20px; } .side.right { order: 3; } }
 </style>
 </head>
 <body>
-  <h1>Cours</h1>
-  <p class="lead">Page d'accueil provisoire. Chaque matière aura son dossier dans <code>site/</code>.</p>
-  <ul>
-    <li><strong>M2 Finance d'entreprise et risque</strong><span>À remplir</span></li>
-    <li><strong>Cnam – Mathématiques</strong><span>À remplir</span></li>
-  </ul>
+<div class="banner">Prototype étudiant – Open Innovation Challenge 2026. Projet non affilié à N26. Données fictives, aucun service réel, aucun compte à créer.</div>
+
+<div class="stage">
+  <div class="side">
+    <span class="pill">Concept pour N26 · Démonstration</span>
+    <h1>Copilote,<br>Flow & Flex</h1>
+    <p class="lead">La banque qui suit vos revenus</p>
+    <div class="note"><strong>Camille</strong> est graphiste indépendante. Ses encaissements vont de 500 € à 5 000 € selon les mois. Changez de mois dans l'application pour voir ce qui bouge et ce qui ne bouge pas.</div>
+    <h2>Les trois briques</h2>
+    <ul>
+      <li><strong>Copilote</strong> répond aux questions, range le revenu et prévient avant un découvert.</li>
+      <li><strong>Flow</strong> verse un montant fixe chaque mois. La réserve est à Camille, disponible à tout moment et rémunérée à 1,50 %.</li>
+      <li><strong>Flex</strong> est un prêt dont la mensualité vaut un pourcentage des encaissements du mois.</li>
+    </ul>
+  </div>
+
+  <div class="phone" role="application" aria-label="Prototype de l'application">
+    <div class="top">
+      <div class="who" id="title">Bonjour Camille</div>
+      <div class="month"><button id="prev" aria-label="Mois précédent">‹</button><span id="mname"></span><button id="next" aria-label="Mois suivant">›</button></div>
+    </div>
+    <div class="screen" id="screen"></div>
+    <form class="ask" id="ask" hidden><input id="q" placeholder="Posez une question au copilote" autocomplete="off"><button>Envoyer</button></form>
+    <div class="tabs" id="tabs">
+      <button data-t="home" class="on">Accueil</button>
+      <button data-t="bot">Copilote</button>
+      <button data-t="flow">Flow</button>
+      <button data-t="flex">Flex</button>
+      <button data-t="more">Projets</button>
+    </div>
+  </div>
+
+  <div class="side right">
+    <h2>Ce que montre cet écran</h2>
+    <div class="note" id="explain"></div>
+    <h2>Hypothèses de la démonstration</h2>
+    <ul>
+      <li>25 % de chaque encaissement mis de côté pour les cotisations et les impôts.</li>
+      <li>Réserve rémunérée à 1,50 % brut par an.</li>
+      <li>Prêt Flex à 8 % par an, sans frais fixes, soit un TAEG de 8,30 %. Montant maximal : 6 000 €.</li>
+      <li>Le prêt serait accordé par un établissement de crédit partenaire.</li>
+      <li>Le copilote donne ici des réponses préenregistrées.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------- Données et calculs (sans dépendance au navigateur)
+const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const INCOME = [4000, 500, 3000, 5000, 1500, 4500, 3200, 2800, 600, 4200, 3600, 2500];
+const P = { charges: 0.25, flow: 2000, reserve0: 2000, rRes: 0.015, loan: 6000, rate: 0.08, share: 0.10, floor: 100, cap: 500 };
+
+function flexPayment(income, capital, p) {
+  const interest = capital * p.rate / 12;
+  const floor = Math.max(p.floor, interest + 0.01 * capital);
+  const pay = Math.min(Math.max(p.share * income, floor), p.cap);
+  return Math.min(pay, capital + interest);
+}
+// Simule l'année : poches, réserve et prêt, mois par mois.
+function simulateYear(p) {
+  let reserve = p.reserve0, capital = p.loan, interestRes = 0;
+  return INCOME.map((inc, m) => {
+    const charges = inc * p.charges;
+    const interest = capital * p.rate / 12;
+    const pay = capital > 0.005 ? flexPayment(inc, capital, p) : 0;
+    capital = Math.max(0, capital + (capital > 0.005 ? interest : 0) - pay);
+    const gain = reserve * p.rRes / 12; interestRes += gain;
+    reserve = reserve + gain + inc - charges - p.flow - pay;
+    return { m, inc, charges, flow: p.flow, pay, interest: pay ? interest : 0, capital, reserve, gain, interestRes };
+  });
+}
+// Rembourse le prêt jusqu'au bout, en répétant l'année type.
+function simulateLoan(p) {
+  let capital = p.loan, n = 0, totalInt = 0; const pays = [];
+  while (capital > 0.005 && n < 240) {
+    const inc = INCOME[n % 12], interest = capital * p.rate / 12, pay = flexPayment(inc, capital, p);
+    capital = capital + interest - pay; totalInt += interest; pays.push(pay); n++;
+  }
+  return { months: n, totalInt, pays };
+}
+function fixedLoan(amount, rate, n) {
+  const r = rate / 12, a = amount * r / (1 - Math.pow(1 + r, -n));
+  return { pay: a, totalInt: a * n - amount };
+}
+const eur = (v, d = 0) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " €";
+const pct = v => Math.round(v * 100) + " %";
+
+const FAQ = [
+  { k: ["reprendre","retirer","récupérer","recuperer","disponible"], q: "Puis-je reprendre l'argent de ma réserve ?", a: "Oui, à tout moment et sans frais. La réserve est à vous : Flow ne fait que la ranger. Si vous la videz, je vous préviens que votre versement fixe ne sera plus tenable." },
+  { k: ["rémun","remun","intérêt","interet","rapporte","taux de la réserve"], q: "Ma réserve est-elle rémunérée ?", a: "Oui, à 1,50 % brut par an. Les intérêts sont calculés chaque mois sur le solde de la réserve." },
+  { k: ["mensualité","mensualite","calcul","combien par mois"], q: "Comment est calculée ma mensualité Flex ?", a: "C'est un pourcentage de ce que vous encaissez dans le mois, ici 10 %. Elle ne descend jamais sous un plancher, qui couvre toujours les intérêts, et ne dépasse pas un plafond." },
+  { k: ["creux","mauvais mois","baisse","moins gagné","moins gagne"], q: "Que se passe-t-il un mois creux ?", a: "Votre mensualité Flex baisse toute seule jusqu'au plancher, et le prêt dure un peu plus longtemps. Votre versement Flow, lui, ne change pas : c'est la réserve qui absorbe l'écart." },
+  { k: ["emprunter","montant","maximum","6000","6 000"], q: "Combien puis-je emprunter ?", a: "Jusqu'à 6 000 €. La décision s'appuie sur douze mois d'encaissements sur votre compte, pas sur votre contrat de travail. Le prêt est accordé par un établissement de crédit partenaire." },
+  { k: ["location","louer","logement","bailleur","appartement"], q: "Flow peut-il m'aider pour louer un logement ?", a: "Oui. Douze mois de versements Flow réguliers montrent à un bailleur un revenu stable. Vous pouvez générer une attestation dans l'onglet Projets." },
+  { k: ["prévision","prevision","année","annee","impôt","impot","urssaf"], q: "Fais mon prévisionnel de l'année", a: "Je l'ai préparé dans l'onglet Projets : encaissements attendus, charges à provisionner, versements Flow et réserve en fin d'année." },
+  { k: ["coût","cout","cher","taeg","frais"], q: "Combien coûte Flex ?", a: "Le taux est fixe et il n'y a aucun frais fixe : le TAEG est donc le même quel que soit votre rythme de remboursement. Plus vous remboursez vite, moins vous payez d'intérêts au total." },
+];
+function answer(text) {
+  const t = text.toLowerCase();
+  const hit = FAQ.find(f => f.k.some(k => t.includes(k)));
+  return hit ? hit.a : "Je n'ai pas de réponse préparée à cette question dans cette démonstration. Essayez une des questions proposées.";
+}
+
+// ---------- Interface
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const state = { tab: "home", m: 1, p: { ...P }, chat: [{ who: "bot", t: "Bonjour Camille. Février est un mois creux : j'ai baissé votre mensualité Flex à 100 €, et votre versement de 2 000 € est maintenu." }] };
+
+  const EXPLAIN = {
+    home: "<strong>L'accueil.</strong> Chaque encaissement est réparti : charges mises de côté, versement fixe, mensualité du prêt, réserve. En février, Camille encaisse 500 € et touche quand même 2 000 €.",
+    bot: "<strong>Le copilote.</strong> Il répond aux questions des clients, explique Flow et Flex et les oriente. C'est la porte d'entrée de l'offre, pour tous les clients.",
+    flow: "<strong>Flow.</strong> Un versement fixe, financé par la réserve du client. Le curseur montre si le montant choisi est tenable sur douze mois.",
+    flex: "<strong>Flex.</strong> La mensualité suit les encaissements. Comparez avec un prêt classique : même montant, mais une mensualité fixe qui pèse lourd les mois creux.",
+    more: "<strong>Les prolongements.</strong> L'historique Flow sert de preuve de revenu pour un dossier de location, et le copilote projette l'année : revenus, charges, réserve.",
+  };
+
+  function barChart(values, opts) {
+    const w = 340, h = 150, pad = 18, max = Math.max(...values.map(v => v.a), opts.line || 0) * 1.1, bw = (w - 2 * pad) / values.length;
+    let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${opts.label}">`;
+    values.forEach((v, i) => {
+      const x = pad + i * bw, ha = v.a / max * (h - 34), hb = (v.b || 0) / max * (h - 34);
+      s += `<rect x="${x + 3}" y="${h - 20 - ha}" width="${bw - 6}" height="${ha}" rx="3" fill="${i === opts.hi ? "#1b1b1b" : "#cfd3d3"}"/>`;
+      if (v.b) s += `<rect x="${x + 3}" y="${h - 20 - hb}" width="${bw - 6}" height="${Math.max(hb, 2)}" rx="3" fill="#36a18b"/>`;
+      s += `<text x="${x + bw / 2}" y="${h - 6}" font-size="9" text-anchor="middle" fill="#8c8c8c">${MONTHS[i % 12][0]}</text>`;
+    });
+    if (opts.line) { const y = h - 20 - opts.line / max * (h - 34); s += `<line x1="${pad}" x2="${w - pad}" y1="${y}" y2="${y}" stroke="#0f5f52" stroke-width="2" stroke-dasharray="5 4"/>`; }
+    return s + "</svg>";
+  }
+
+  function render() {
+    const year = simulateYear(state.p), d = year[state.m], t = state.tab, sc = $("screen");
+    $("mname").textContent = MONTHS[state.m];
+    $("explain").innerHTML = EXPLAIN[t];
+    $("ask").hidden = t !== "bot";
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+    $("title").textContent = { home: "Bonjour Camille", bot: "Copilote", flow: "Flow", flex: "Flex", more: "Projets" }[t];
+    const low = d.inc < state.p.flow;
+
+    if (t === "home") {
+      sc.innerHTML = `
+        <div class="card teal"><div class="label">Encaissé en ${MONTHS[state.m].toLowerCase()}</div><div class="big">${eur(d.inc)}</div><div class="sub">Versement Flow reçu : ${eur(d.flow)}</div></div>
+        ${low ? `<div class="card alert"><b>Mois creux.</b> Votre versement est maintenu grâce à la réserve, et votre mensualité Flex descend à ${eur(d.pay)}.</div>` : ""}
+        <div class="card"><div class="label">Où va cet argent</div>
+          <div class="row"><span>Charges mises de côté</span><b>${eur(d.charges)}</b></div>
+          <div class="row"><span>Mensualité Flex</span><b>${eur(d.pay)}</b></div>
+          <div class="row"><span>Versement Flow</span><b>${eur(d.flow)}</b></div>
+          <div class="row"><span>Variation de la réserve</span><b class="${d.inc - d.charges - d.flow - d.pay >= 0 ? "ok" : "ko"}">${eur(d.inc - d.charges - d.flow - d.pay)}</b></div>
+        </div>
+        <div class="card"><div class="label">Réserve Flow</div><div class="big">${eur(d.reserve)}</div><div class="sub">Rémunérée à 1,50 %, disponible à tout moment. ${eur(d.interestRes, 2)} d'intérêts depuis janvier.</div></div>
+        <div class="card"><div class="label">Prêt Flex</div><div class="row"><span>Capital restant</span><b>${eur(d.capital)}</b></div>
+          <div class="bar"><i style="width:${100 - d.capital / state.p.loan * 100}%"></i></div><div class="small">${pct(1 - d.capital / state.p.loan)} remboursé</div></div>`;
+    }
+
+    if (t === "bot") {
+      sc.innerHTML = `<div class="small">Réponses préenregistrées pour la démonstration.</div><div class="chat">${state.chat.map(c => `<div class="msg ${c.who}">${c.t}</div>`).join("")}</div>
+        <div class="chips">${FAQ.map((f, i) => `<button data-f="${i}">${f.q}</button>`).join("")}</div>`;
+      sc.querySelectorAll("[data-f]").forEach(b => b.onclick = () => say(FAQ[+b.dataset.f].q));
+      sc.scrollTop = sc.scrollHeight;
+    }
+
+    if (t === "flow") {
+      const minRes = Math.min(...year.map(y => y.reserve)), ok = minRes >= 0;
+      sc.innerHTML = `
+        <div class="card teal"><div class="label">Votre versement fixe</div><div class="big">${eur(state.p.flow)}</div><div class="sub">chaque mois, quel que soit le mois</div></div>
+        <div class="card"><label class="sl">Montant du versement <b>${eur(state.p.flow)}</b><input type="range" id="sflow" min="1200" max="3000" step="100" value="${state.p.flow}"></label>
+          <div class="sub">${ok ? `<span class="ok">Tenable.</span> Sur douze mois, la réserve ne descend pas sous ${eur(minRes)}.` : `<span class="ko">Trop élevé.</span> La réserve serait à découvert de ${eur(-minRes)} dans l'année.`}</div></div>
+        <div class="card"><div class="label">Encaissements et versement, sur l'année</div>${barChart(year.map(y => ({ a: y.inc })), { line: state.p.flow, hi: state.m, label: "Encaissements mensuels et versement fixe" })}
+          <div class="legend"><span><i style="background:#cfd3d3"></i>Encaissements</span><span><i style="background:#0f5f52"></i>Versement Flow</span></div></div>
+        <div class="card"><div class="label">Réserve en ${MONTHS[state.m].toLowerCase()}</div><div class="big">${eur(d.reserve)}</div>
+          <div class="sub">À vous, rémunérée à 1,50 % brut par an.</div><button class="btn ghost" id="wd">Retirer de la réserve</button><div class="small" id="wdm"></div></div>`;
+      $("sflow").oninput = e => { state.p.flow = +e.target.value; render(); };
+      $("wd").onclick = () => { $("wdm").textContent = "Dans l'application réelle, le retrait serait immédiat et sans frais. Rien n'est exécuté dans ce prototype."; };
+    }
+
+    if (t === "flex") {
+      const L = simulateLoan(state.p), F = fixedLoan(state.p.loan, state.p.rate, L.months), share = F.pay / d.inc, shareFlex = d.pay / d.inc;
+      sc.innerHTML = `
+        <div class="card teal"><div class="label">Mensualité de ${MONTHS[state.m].toLowerCase()}</div><div class="big">${eur(d.pay)}</div><div class="sub">${d.pay ? pct(shareFlex) + " de vos encaissements du mois" : "Prêt remboursé"}</div></div>
+        <div class="card"><div class="label">Le même mois, avec un prêt classique</div>
+          <div class="row"><span>Mensualité fixe</span><b>${eur(F.pay)}</b></div>
+          <div class="bar dark"><i style="width:${Math.min(100, share * 100)}%"></i></div><div class="small">${pct(share)} de vos encaissements du mois</div></div>
+        <div class="card">
+          <label class="sl">Montant emprunté <b>${eur(state.p.loan)}</b><input type="range" id="sloan" min="1000" max="6000" step="500" value="${state.p.loan}"></label>
+          <label class="sl">Part des encaissements <b>${pct(state.p.share)}</b><input type="range" id="sshare" min="5" max="20" step="1" value="${state.p.share * 100}"></label>
+          <div class="row"><span>Durée estimée</span><b>${L.months} mois</b></div>
+          <div class="row"><span>Intérêts au total</span><b>${eur(L.totalInt)}</b></div>
+          <div class="row"><span>Taux fixe, TAEG</span><b>8 %, 8,30 %</b></div>
+        </div>
+        <div class="card"><div class="label">Encaissements et mensualités, sur l'année</div>${barChart(year.map(y => ({ a: y.inc, b: y.pay })), { hi: -1, label: "Encaissements et mensualités Flex" })}
+          <div class="legend"><span><i style="background:#cfd3d3"></i>Encaissements</span><span><i style="background:#36a18b"></i>Mensualité Flex</span></div></div>
+        <div class="small">Prêt accordé par un établissement de crédit partenaire. Un crédit vous engage et doit être remboursé.</div>`;
+      $("sloan").oninput = e => { state.p.loan = +e.target.value; render(); };
+      $("sshare").oninput = e => { state.p.share = +e.target.value / 100; render(); };
+    }
+
+    if (t === "more") {
+      const tot = k => year.reduce((s, y) => s + y[k], 0), last = year[11];
+      sc.innerHTML = `
+        <h3>Dossier de location</h3>
+        <div class="card"><div class="sub">Douze versements de ${eur(state.p.flow)} reçus, sans interruption.</div><button class="btn" id="att">Voir l'attestation</button>
+          <div id="attd" hidden><div class="doc" style="margin-top:10px"><div class="stamp">EXEMPLE – DOCUMENT FICTIF</div>
+            <p><b>Attestation de revenu régulier</b></p><p>Titulaire : Camille, graphiste indépendante.<br>Versement mensuel : ${eur(state.p.flow)}, reçu 12 mois sur 12.<br>Réserve moyenne : ${eur(tot("reserve") / 12)}.</p><div class="small">Maquette de démonstration, sans valeur.</div></div></div></div>
+        <h3>Prévisionnel de l'année</h3>
+        <div class="card"><table>
+          <tr><td>Encaissements</td><td>${eur(tot("inc"))}</td></tr>
+          <tr><td>Charges à provisionner (25 %)</td><td>${eur(tot("charges"))}</td></tr>
+          <tr><td>Versements Flow</td><td>${eur(tot("flow"))}</td></tr>
+          <tr><td>Mensualités Flex</td><td>${eur(tot("pay"))}</td></tr>
+          <tr><td>Intérêts gagnés sur la réserve</td><td>${eur(last.interestRes, 2)}</td></tr>
+          <tr><td>Réserve fin décembre</td><td>${eur(last.reserve)}</td></tr>
+          <tr><td>Capital Flex restant</td><td>${eur(last.capital)}</td></tr>
+        </table></div>
+        <div class="small">Projection fondée sur l'année type de la démonstration.</div>`;
+      $("att").onclick = () => { $("attd").hidden = !$("attd").hidden; };
+    }
+  }
+
+  function say(text) {
+    state.chat.push({ who: "me", t: text }, { who: "bot", t: answer(text) });
+    render();
+  }
+  $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { state.tab = b.dataset.t; render(); $("screen").scrollTop = 0; } };
+  $("prev").onclick = () => { state.m = (state.m + 11) % 12; render(); };
+  $("next").onclick = () => { state.m = (state.m + 1) % 12; render(); };
+  $("ask").onsubmit = e => { e.preventDefault(); const v = $("q").value.trim(); if (v) { $("q").value = ""; say(v.replace(/[<>&]/g, "")); } };
+  render();
+}
+if (typeof module !== "undefined") module.exports = { simulateYear, simulateLoan, fixedLoan, flexPayment, answer, P, INCOME };
+</script>
 </body>
 </html>

@@ -1,34 +1,30 @@
-# campus-studio
+# N26-Appli
 
-Site de cours et AI studio auto-hébergés sur le VPS Hetzner, à côté du serveur Minecraft et du bot de trading.
+Prototype web du projet « Copilote, Flow & Flex », réalisé pour l'Open Innovation Challenge 2026 (INSEEC). Projet étudiant, non affilié à N26. Données fictives, aucun service réel.
 
-## Ce que contient le dépôt
+## Contenu
 
-| Dossier | Rôle |
+| Élément | Rôle |
 |---|---|
-| `docker-compose.yml` | Les trois services : reverse proxy, site de cours, studio |
-| `Caddyfile` | Routage par sous-domaine, HTTPS automatique, mot de passe |
-| `site/` | Le site de cours (fichiers statiques) |
-| `studio/` | L'AI studio. Pour l'instant une page d'attente : le contenu reste à définir |
+| `site/index.html` | Le prototype, en un seul fichier, sans dépendance ni serveur applicatif |
+| `Caddyfile`, `docker-compose.yml` | Service web statique sur le port 8080 |
 | `scripts/check-server.sh` | Diagnostic du serveur, en lecture seule |
 | `scripts/deploy.sh` | Mise en place et mise à jour sur le serveur |
 
-## Principes
+## Ce que montre le prototype
 
-- Rien ne touche à Minecraft (port 25565) ni au bot. Les services tournent dans des conteneurs séparés, avec une limite de mémoire chacun.
-- Seuls les ports 80 et 443 sont ouverts vers l'extérieur, par le reverse proxy.
-- Le site de cours est protégé par un mot de passe : les supports des enseignants ne sont pas à diffuser publiquement.
-- Les secrets (mot de passe, clés d'API) vivent dans `.env` sur le serveur, jamais dans le dépôt.
+- **Accueil** : la répartition de chaque encaissement de Camille, mois par mois.
+- **Copilote** : un assistant qui répond aux questions sur Flow et Flex. Les réponses sont préenregistrées.
+- **Flow** : le versement fixe, la réserve rémunérée à 1,50 % et le test de soutenabilité sur douze mois.
+- **Flex** : le simulateur de prêt, avec la comparaison à un prêt classique.
+- **Projets** : l'attestation pour un dossier de location (maquette) et le prévisionnel de l'année.
 
-## Mise en place
+## L'ouvrir
 
-1. Créer deux enregistrements DNS de type A vers l'adresse publique du VPS : `cours.<domaine>` et `studio.<domaine>`.
-2. Sur le serveur, lancer le diagnostic : `bash scripts/check-server.sh`. Il ne modifie rien.
-3. Copier `.env.example` en `.env` et le remplir.
-4. Lancer `bash scripts/deploy.sh`.
+En local : ouvrir `site/index.html` dans un navigateur.
 
-## À décider
+Sur le serveur : `bash scripts/check-server.sh` (ne modifie rien), puis `bash scripts/deploy.sh`. La démo répond sur le port 8080.
 
-- Le nom de domaine.
-- Ce que fait le studio : interface branchée sur des API de modèles (léger), ou modèles exécutés sur le serveur (déconseillé sans carte graphique).
-- La mémoire réellement disponible une fois Minecraft lancé : voir la sortie de `check-server.sh`.
+## Hypothèses
+
+25 % de charges provisionnées, réserve à 1,50 % brut par an, prêt à 8 % sans frais fixes (TAEG de 8,30 %), plafonné à 6 000 €, mensualité égale à 10 % des encaissements entre un plancher et un plafond.
