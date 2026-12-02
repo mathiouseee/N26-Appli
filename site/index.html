@@ -77,6 +77,23 @@
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   td { padding: 6px 0; border-bottom: 1px solid var(--line); } td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
 
+
+  .hero { padding: 6px 4px 14px; }
+  .hero .label { margin-bottom: 2px; }
+  .hero .amount { font-size: 46px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .hero .sub { margin-top: 6px; }
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+  .quick button { border: 0; background: var(--bg); border-radius: 16px; padding: 12px 6px; font-size: 13px; font-weight: 600; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .quick .ic { width: 38px; height: 38px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; }
+  .quick .ic svg, .tabs svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .sect { font-size: 15px; font-weight: 700; margin: 16px 4px 4px; }
+  .tx { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--line); }
+  .tx .dot { width: 36px; height: 36px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-weight: 800; color: var(--teal-d); flex: none; }
+  .tx .what { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+  .tx .what small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .tx .amt { font-weight: 700; white-space: nowrap; }
+  .tx .amt.plus { color: var(--teal-d); }
   @media (max-width: 1100px) { .stage { grid-template-columns: 1fr; max-width: 440px; gap: 20px; } .side.right { order: 3; } }
 </style>
 </head>
@@ -105,11 +122,11 @@
     <div class="screen" id="screen"></div>
     <form class="ask" id="ask" hidden><input id="q" placeholder="Posez une question au copilote" autocomplete="off"><button>Envoyer</button></form>
     <div class="tabs" id="tabs">
-      <button data-t="home" class="on">Accueil</button>
-      <button data-t="bot">Copilote</button>
-      <button data-t="flow">Flow</button>
-      <button data-t="flex">Flex</button>
-      <button data-t="more">Projets</button>
+      <button data-t="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Accueil</button>
+      <button data-t="bot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Copilote</button>
+      <button data-t="flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/></svg>Flow</button>
+      <button data-t="flex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l6-7 4 4 6-9"/><path d="M16 6h4v4"/></svg>Flex</button>
+      <button data-t="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/></svg>Projets</button>
     </div>
   </div>
 
@@ -221,18 +238,28 @@ if (typeof document !== "undefined") {
     const low = d.inc < state.p.flow;
 
     if (t === "home") {
+      const delta = d.inc - d.charges - d.flow - d.pay, sign = v => (v >= 0 ? "+ " : "− ") + eur(Math.abs(v));
+      const ICON = { flow: '<path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/>', flex: '<path d="M4 18l6-7 4 4 6-9"/><path d="M16 6h4v4"/>', bot: '<path d="M4 5h16v11H9l-5 4z"/>' };
       sc.innerHTML = `
-        <div class="card teal"><div class="label">Encaissé en ${MONTHS[state.m].toLowerCase()}</div><div class="big">${eur(d.inc)}</div><div class="sub">Versement Flow reçu : ${eur(d.flow)}</div></div>
-        ${low ? `<div class="card alert"><b>Mois creux.</b> Votre versement est maintenu grâce à la réserve, et votre mensualité Flex descend à ${eur(d.pay)}.</div>` : ""}
-        <div class="card"><div class="label">Où va cet argent</div>
-          <div class="row"><span>Charges mises de côté</span><b>${eur(d.charges)}</b></div>
-          <div class="row"><span>Mensualité Flex</span><b>${eur(d.pay)}</b></div>
-          <div class="row"><span>Versement Flow</span><b>${eur(d.flow)}</b></div>
-          <div class="row"><span>Variation de la réserve</span><b class="${d.inc - d.charges - d.flow - d.pay >= 0 ? "ok" : "ko"}">${eur(d.inc - d.charges - d.flow - d.pay)}</b></div>
+        <div class="hero"><div class="label">Disponible pour vivre en ${MONTHS[state.m].toLowerCase()}</div><div class="amount">${eur(d.flow)}</div>
+          <div class="sub">Versement Flow, identique chaque mois. Encaissé ce mois-ci : <b>${eur(d.inc)}</b>.</div></div>
+        <div class="quick">
+          <button data-go="flow"><span class="ic"><svg viewBox="0 0 24 24">${ICON.flow}</svg></span>Flow</button>
+          <button data-go="flex"><span class="ic"><svg viewBox="0 0 24 24">${ICON.flex}</svg></span>Flex</button>
+          <button data-go="bot"><span class="ic"><svg viewBox="0 0 24 24">${ICON.bot}</svg></span>Copilote</button>
         </div>
+        ${low ? `<div class="card alert"><b>Mois creux.</b> Votre versement est maintenu grâce à la réserve, et votre mensualité Flex descend à ${eur(d.pay)}.</div>` : ""}
+        <div class="sect">Ce mois-ci</div>
+        <div class="tx"><span class="dot">€</span><span class="what">Encaissements clients<small>Arrivés sur votre compte</small></span><span class="amt plus">+ ${eur(d.inc)}</span></div>
+        <div class="tx"><span class="dot">%</span><span class="what">Charges mises de côté<small>Cotisations et impôts, 25 %</small></span><span class="amt">− ${eur(d.charges)}</span></div>
+        <div class="tx"><span class="dot">F</span><span class="what">Mensualité Flex<small>${d.pay ? pct(d.pay / d.inc) + " de vos encaissements" : "Prêt remboursé"}</small></span><span class="amt">− ${eur(d.pay)}</span></div>
+        <div class="tx"><span class="dot">R</span><span class="what">Réserve Flow<small>${delta >= 0 ? "Alimentée ce mois-ci" : "Sollicitée ce mois-ci"}</small></span><span class="amt ${delta < 0 ? "plus" : ""}">${sign(-delta)}</span></div>
+        <div class="tx"><span class="dot">→</span><span class="what">Versement Flow<small>Votre revenu fixe</small></span><span class="amt plus">= ${eur(d.flow)}</span></div>
+        <div class="sect">Vos comptes</div>
         <div class="card"><div class="label">Réserve Flow</div><div class="big">${eur(d.reserve)}</div><div class="sub">Rémunérée à 1,50 %, disponible à tout moment. ${eur(d.interestRes, 2)} d'intérêts depuis janvier.</div></div>
         <div class="card"><div class="label">Prêt Flex</div><div class="row"><span>Capital restant</span><b>${eur(d.capital)}</b></div>
           <div class="bar"><i style="width:${100 - d.capital / state.p.loan * 100}%"></i></div><div class="small">${pct(1 - d.capital / state.p.loan)} remboursé</div></div>`;
+      sc.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { state.tab = b.dataset.go; render(); sc.scrollTop = 0; });
     }
 
     if (t === "bot") {
