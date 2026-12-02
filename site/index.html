@@ -2,149 +2,165 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Copilote">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Copilote, Flow & Flex – prototype étudiant</title>
 <style>
   :root {
-    --ink: #1b1b1b; --ink2: #4a4a4a; --muted: #8c8c8c; --line: #e6e6e6;
+    --ink: #1b1b1b; --ink2: #4a4a4a; --muted: #8c8c8c; --line: #e9ebeb;
     --bg: #f4f5f5; --card: #ffffff; --teal: #36a18b; --teal-d: #0f5f52; --teal-l: #d7eee9; --warn: #e4572e;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.4; }
-  button { font: inherit; cursor: pointer; }
-  .banner { background: var(--ink); color: #fff; font-size: 13px; padding: 8px 16px; text-align: center; }
-  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 400px minmax(0, 1fr); gap: 40px; align-items: start; max-width: 1280px; margin: 0 auto; padding: 28px 24px 40px; }
-  .side h1 { font-size: 40px; line-height: 1.05; margin: 12px 0 8px; }
-  .side p.lead { font-size: 18px; color: var(--teal-d); margin: 0 0 20px; }
-  .side h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 24px 0 8px; }
-  .side ul { margin: 0; padding-left: 18px; color: var(--ink2); }
-  .side li { margin: 6px 0; }
-  .pill { display: inline-block; background: var(--ink); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; }
-  .note { background: var(--card); border-radius: 14px; padding: 16px 18px; color: var(--ink2); font-size: 15px; }
-  .note strong { color: var(--ink); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overscroll-behavior: none; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: #fff; line-height: 1.4; font-size: 16px; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  .app { display: flex; flex-direction: column; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  main { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 8px; gap: 12px; }
+  .top .who { font-weight: 800; font-size: 21px; letter-spacing: -.01em; white-space: nowrap; }
+  .month span { min-width: 74px; }
+  .month { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+  .month button { border: 1px solid var(--line); background: #fff; border-radius: 999px; width: 40px; height: 40px; font-size: 18px; }
+  .month span { text-align: center; font-weight: 700; }
+  .info { border: 1px solid var(--line); background: #fff; border-radius: 999px; width: 40px; height: 40px; font-weight: 700; margin-left: 6px; }
+  .screen { flex: 1; overflow-y: auto; padding: 4px 20px 24px; -webkit-overflow-scrolling: touch; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 0 28px; align-items: start; }
+  .narrow { max-width: 720px; margin: 0 auto; }
 
-  .phone { background: var(--card); border-radius: 36px; box-shadow: 0 18px 50px rgba(0,0,0,.14); height: 780px; display: flex; flex-direction: column; overflow: hidden; border: 8px solid var(--ink); }
-  .top { padding: 18px 20px 10px; display: flex; justify-content: space-between; align-items: center; }
-  .top .who { font-weight: 700; font-size: 18px; }
-  .month { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-  .month button { border: 1px solid var(--line); background: #fff; border-radius: 999px; width: 30px; height: 30px; }
-  .month span { min-width: 78px; text-align: center; font-weight: 600; }
-  .screen { flex: 1; overflow-y: auto; padding: 4px 16px 16px; }
-  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: #fff; }
-  .tabs button { border: 0; background: none; padding: 12px 0 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
-  .tabs button.on { color: var(--teal-d); box-shadow: inset 0 3px 0 var(--teal); }
+  nav { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: #fff; order: 2; padding-bottom: env(safe-area-inset-bottom); }
+  nav button { border: 0; background: none; padding: 10px 0 12px; font-size: 12px; color: var(--muted); font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  nav button.on { color: var(--teal-d); }
+  nav svg, .ic svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  nav .brand { display: none; }
+  .legal { order: 3; text-align: center; font-size: 11px; color: var(--muted); padding: 4px 12px 6px; background: #fff; }
 
-  .card { background: var(--bg); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+  .card { background: var(--bg); border-radius: 18px; padding: 16px 18px; margin: 12px 0; }
   .card.teal { background: var(--teal); color: #fff; }
   .card.alert { background: var(--teal-l); color: var(--teal-d); }
   .label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
   .card.teal .label { color: #fff; opacity: .85; }
-  .big { font-size: 34px; font-weight: 800; line-height: 1.1; margin: 2px 0; }
-  .sub { font-size: 13px; color: var(--ink2); }
+  .big { font-size: 36px; font-weight: 800; line-height: 1.1; margin: 2px 0; letter-spacing: -.01em; }
+  .sub { font-size: 14px; color: var(--ink2); }
   .card.teal .sub { color: #fff; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
   .row:last-child { border-bottom: 0; }
   .row b { font-weight: 700; white-space: nowrap; }
-  .bar { height: 8px; border-radius: 4px; background: #e9ebeb; overflow: hidden; margin: 6px 0 2px; }
+  .bar { height: 8px; border-radius: 4px; background: #e3e6e6; overflow: hidden; margin: 6px 0 2px; }
   .bar i { display: block; height: 100%; background: var(--teal); border-radius: 4px; }
   .bar.dark i { background: var(--ink); }
-  h3 { font-size: 20px; margin: 12px 0 2px; }
-  .btn { border: 0; background: var(--ink); color: #fff; border-radius: 999px; padding: 11px 18px; font-weight: 600; width: 100%; margin-top: 8px; }
+  h3 { font-size: 20px; margin: 14px 0 2px; }
+  .btn { border: 0; background: var(--ink); color: #fff; border-radius: 999px; padding: 13px 18px; font-weight: 700; width: 100%; margin-top: 10px; }
   .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
   .ok { color: var(--teal-d); font-weight: 700; } .ko { color: var(--warn); font-weight: 700; }
-  label.sl { display: block; font-size: 14px; margin: 12px 0 2px; }
+  label.sl { display: block; margin: 12px 0 2px; }
   label.sl b { float: right; }
-  input[type=range] { width: 100%; accent-color: var(--teal); }
+  input[type=range] { width: 100%; accent-color: var(--teal); height: 32px; }
   svg { display: block; width: 100%; height: auto; }
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); margin-top: 4px; flex-wrap: wrap; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-
-  .chat { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
-  .msg { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 15px; }
-  .msg.bot { background: var(--bg); align-self: flex-start; border-bottom-left-radius: 4px; }
-  .msg.me { background: var(--ink); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-  .chips button { border: 1px solid var(--teal); color: var(--teal-d); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; }
-  .ask { display: flex; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--line); }
-  .ask[hidden] { display: none; }
-  .ask input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; font: inherit; }
-  .ask button { border: 0; background: var(--teal); color: #fff; border-radius: 999px; padding: 0 16px; font-weight: 700; }
-  .doc { border: 1px dashed var(--muted); border-radius: 12px; padding: 14px; background: #fff; font-size: 14px; }
-  .doc .stamp { color: var(--warn); font-weight: 800; font-size: 12px; letter-spacing: .08em; }
   .small { font-size: 12px; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  td { padding: 6px 0; border-bottom: 1px solid var(--line); } td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
-
 
   .hero { padding: 6px 4px 14px; }
-  .hero .label { margin-bottom: 2px; }
-  .hero .amount { font-size: 46px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
-  .hero .sub { margin-top: 6px; }
-  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
-  .quick button { border: 0; background: var(--bg); border-radius: 16px; padding: 12px 6px; font-size: 13px; font-weight: 600; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .quick .ic { width: 38px; height: 38px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; }
-  .quick .ic svg, .tabs svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .sect { font-size: 15px; font-weight: 700; margin: 16px 4px 4px; }
-  .tx { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--line); }
-  .tx .dot { width: 36px; height: 36px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-weight: 800; color: var(--teal-d); flex: none; }
-  .tx .what { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
-  .tx .what small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .hero .amount { font-size: 56px; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin-top: 2px; }
+  .hero .sub { margin-top: 8px; }
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 12px; }
+  .quick button { border: 0; background: var(--bg); border-radius: 18px; padding: 14px 6px; font-size: 14px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .quick .ic { width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; }
+  .sect { font-size: 16px; font-weight: 800; margin: 18px 4px 4px; }
+  .tx { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .tx .dot { width: 40px; height: 40px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-weight: 800; color: var(--teal-d); flex: none; }
+  .tx .what { flex: 1; min-width: 0; font-weight: 600; }
+  .tx .what small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
   .tx .amt { font-weight: 700; white-space: nowrap; }
   .tx .amt.plus { color: var(--teal-d); }
-  @media (max-width: 1100px) { .stage { grid-template-columns: 1fr; max-width: 440px; gap: 20px; } .side.right { order: 3; } }
+
+  .chat { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+  .msg { max-width: 82%; padding: 11px 14px; border-radius: 18px; }
+  .msg.bot { background: var(--bg); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.me { background: var(--ink); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .chips button { border: 1px solid var(--teal); color: var(--teal-d); background: #fff; border-radius: 999px; padding: 9px 14px; font-size: 14px; }
+  .ask { display: flex; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--line); }
+  .ask[hidden] { display: none; }
+  .ask input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 12px 16px; font: inherit; }
+  .ask button { border: 0; background: var(--teal); color: #fff; border-radius: 999px; padding: 0 18px; font-weight: 700; }
+  .doc { border: 1px dashed var(--muted); border-radius: 12px; padding: 14px; background: #fff; font-size: 14px; }
+  .doc .stamp { color: var(--warn); font-weight: 800; font-size: 12px; letter-spacing: .08em; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 0; border-bottom: 1px solid var(--line); } td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+
+  dialog { border: 0; border-radius: 22px; padding: 24px; max-width: 520px; width: calc(100% - 32px); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h2 { margin: 0 0 8px; font-size: 22px; }
+  dialog ul { padding-left: 18px; color: var(--ink2); }
+  dialog li { margin: 6px 0; }
+
+  @media (min-width: 860px) {
+    body { font-size: 17px; }
+    .app { flex-direction: row; }
+    nav { order: 0; display: flex; flex-direction: column; width: 108px; border-top: 0; border-right: 1px solid var(--line); padding: 20px 8px; gap: 6px; }
+    nav .brand { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--teal); color: #fff; margin: 0 auto 18px; }
+    nav .brand svg { width: 28px; height: 28px; stroke-width: 2.2; }
+    nav button { padding: 12px 4px; border-radius: 14px; font-size: 13px; }
+    nav button.on { background: var(--teal-l); }
+    .legal { position: fixed; left: 0; bottom: 0; width: 108px; padding: 8px 6px 10px; font-size: 10px; line-height: 1.25; background: transparent; }
+    .top { padding: 26px 36px 10px; }
+    .top .who { font-size: 32px; }
+    .month span { min-width: 96px; }
+    .screen { padding: 4px 36px 32px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .hero .amount { font-size: 72px; }
+    .ask { padding: 14px 36px; }
+  }
 </style>
 </head>
 <body>
-<div class="banner">Prototype étudiant – Open Innovation Challenge 2026. Projet non affilié à N26. Données fictives, aucun service réel, aucun compte à créer.</div>
-
-<div class="stage">
-  <div class="side">
-    <span class="pill">Concept pour N26 · Démonstration</span>
-    <h1>Copilote,<br>Flow & Flex</h1>
-    <p class="lead">La banque qui suit vos revenus</p>
-    <div class="note"><strong>Camille</strong> est graphiste indépendante. Ses encaissements vont de 500 € à 5 000 € selon les mois. Changez de mois dans l'application pour voir ce qui bouge et ce qui ne bouge pas.</div>
-    <h2>Les trois briques</h2>
-    <ul>
-      <li><strong>Copilote</strong> répond aux questions, range le revenu et prévient avant un découvert.</li>
-      <li><strong>Flow</strong> verse un montant fixe chaque mois. La réserve est à Camille, disponible à tout moment et rémunérée à 1,50 %.</li>
-      <li><strong>Flex</strong> est un prêt dont la mensualité vaut un pourcentage des encaissements du mois.</li>
-    </ul>
-  </div>
-
-  <div class="phone" role="application" aria-label="Prototype de l'application">
+<div class="app">
+  <nav id="tabs" aria-label="Navigation">
+    <div class="brand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/></svg></div>
+    <button data-t="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Accueil</button>
+    <button data-t="bot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Copilote</button>
+    <button data-t="flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/></svg>Flow</button>
+    <button data-t="flex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l6-7 4 4 6-9"/><path d="M16 6h4v4"/></svg>Flex</button>
+    <button data-t="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/></svg>Projets</button>
+  </nav>
+  <main>
     <div class="top">
       <div class="who" id="title">Bonjour Camille</div>
-      <div class="month"><button id="prev" aria-label="Mois précédent">‹</button><span id="mname"></span><button id="next" aria-label="Mois suivant">›</button></div>
+      <div class="month"><button id="prev" aria-label="Mois précédent">‹</button><span id="mname"></span><button id="next" aria-label="Mois suivant">›</button><button class="info" id="info" aria-label="À propos de cette démonstration">i</button></div>
     </div>
     <div class="screen" id="screen"></div>
     <form class="ask" id="ask" hidden><input id="q" placeholder="Posez une question au copilote" autocomplete="off"><button>Envoyer</button></form>
-    <div class="tabs" id="tabs">
-      <button data-t="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Accueil</button>
-      <button data-t="bot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Copilote</button>
-      <button data-t="flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/></svg>Flow</button>
-      <button data-t="flex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l6-7 4 4 6-9"/><path d="M16 6h4v4"/></svg>Flex</button>
-      <button data-t="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/></svg>Projets</button>
-    </div>
-  </div>
-
-  <div class="side right">
-    <h2>Ce que montre cet écran</h2>
-    <div class="note" id="explain"></div>
-    <h2>Hypothèses de la démonstration</h2>
-    <ul>
-      <li>25 % de chaque encaissement mis de côté pour les cotisations et les impôts.</li>
-      <li>Réserve rémunérée à 1,50 % brut par an.</li>
-      <li>Prêt Flex à 8 % par an, sans frais fixes, soit un TAEG de 8,30 %. Montant maximal : 6 000 €.</li>
-      <li>Le prêt serait accordé par un établissement de crédit partenaire.</li>
-      <li>Le copilote donne ici des réponses préenregistrées.</li>
-    </ul>
-  </div>
+  </main>
+  <div class="legal">Prototype étudiant, non affilié à N26. Données fictives.</div>
 </div>
 
+<dialog id="about">
+  <h2>À propos de cette démonstration</h2>
+  <p>Prototype étudiant réalisé pour l'Open Innovation Challenge 2026. Projet non affilié à N26. Données fictives, aucun service réel, aucun compte à créer.</p>
+  <p><b>Camille</b> est graphiste indépendante. Ses encaissements vont de 500 € à 5 000 € selon les mois.</p>
+  <ul>
+    <li>25 % de chaque encaissement mis de côté pour les cotisations et les impôts.</li>
+    <li>Réserve rémunérée à 1,50 % brut par an, disponible à tout moment.</li>
+    <li>Prêt Flex à 8 % par an, sans frais fixes, soit un TAEG de 8,30 %. Montant maximal : 6 000 €.</li>
+    <li>Le prêt serait accordé par un établissement de crédit partenaire.</li>
+    <li>Le copilote donne ici des réponses préenregistrées.</li>
+  </ul>
+  <button class="btn" id="close">Fermer</button>
+</dialog>
+
 <script>
+"use strict";
+
 "use strict";
 // ---------- Données et calculs (sans dépendance au navigateur)
 const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
@@ -206,13 +222,10 @@ function answer(text) {
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const state = { tab: "home", m: 1, p: { ...P }, chat: [{ who: "bot", t: "Bonjour Camille. Février est un mois creux : j'ai baissé votre mensualité Flex à 100 €, et votre versement de 2 000 € est maintenu." }] };
-
-  const EXPLAIN = {
-    home: "<strong>L'accueil.</strong> Chaque encaissement est réparti : charges mises de côté, versement fixe, mensualité du prêt, réserve. En février, Camille encaisse 500 € et touche quand même 2 000 €.",
-    bot: "<strong>Le copilote.</strong> Il répond aux questions des clients, explique Flow et Flex et les oriente. C'est la porte d'entrée de l'offre, pour tous les clients.",
-    flow: "<strong>Flow.</strong> Un versement fixe, financé par la réserve du client. Le curseur montre si le montant choisi est tenable sur douze mois.",
-    flex: "<strong>Flex.</strong> La mensualité suit les encaissements. Comparez avec un prêt classique : même montant, mais une mensualité fixe qui pèse lourd les mois creux.",
-    more: "<strong>Les prolongements.</strong> L'historique Flow sert de preuve de revenu pour un dossier de location, et le copilote projette l'année : revenus, charges, réserve.",
+  const ICON = {
+    flow: '<path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/>',
+    flex: '<path d="M4 18l6-7 4 4 6-9"/><path d="M16 6h4v4"/>',
+    bot: '<path d="M4 5h16v11H9l-5 4z"/>',
   };
 
   function barChart(values, opts) {
@@ -227,21 +240,20 @@ if (typeof document !== "undefined") {
     if (opts.line) { const y = h - 20 - opts.line / max * (h - 34); s += `<line x1="${pad}" x2="${w - pad}" y1="${y}" y2="${y}" stroke="#0f5f52" stroke-width="2" stroke-dasharray="5 4"/>`; }
     return s + "</svg>";
   }
+  const two = (a, b) => `<div class="wrap"><div class="grid"><div>${a}</div><div>${b}</div></div></div>`;
 
   function render() {
     const year = simulateYear(state.p), d = year[state.m], t = state.tab, sc = $("screen");
     $("mname").textContent = MONTHS[state.m];
-    $("explain").innerHTML = EXPLAIN[t];
     $("ask").hidden = t !== "bot";
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
     $("title").textContent = { home: "Bonjour Camille", bot: "Copilote", flow: "Flow", flex: "Flex", more: "Projets" }[t];
-    const low = d.inc < state.p.flow;
+    const low = d.inc < state.p.flow, mois = MONTHS[state.m].toLowerCase();
 
     if (t === "home") {
       const delta = d.inc - d.charges - d.flow - d.pay, sign = v => (v >= 0 ? "+ " : "− ") + eur(Math.abs(v));
-      const ICON = { flow: '<path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/>', flex: '<path d="M4 18l6-7 4 4 6-9"/><path d="M16 6h4v4"/>', bot: '<path d="M4 5h16v11H9l-5 4z"/>' };
-      sc.innerHTML = `
-        <div class="hero"><div class="label">Disponible pour vivre en ${MONTHS[state.m].toLowerCase()}</div><div class="amount">${eur(d.flow)}</div>
+      sc.innerHTML = two(`
+        <div class="hero"><div class="label">Disponible pour vivre en ${mois}</div><div class="amount">${eur(d.flow)}</div>
           <div class="sub">Versement Flow, identique chaque mois. Encaissé ce mois-ci : <b>${eur(d.inc)}</b>.</div></div>
         <div class="quick">
           <button data-go="flow"><span class="ic"><svg viewBox="0 0 24 24">${ICON.flow}</svg></span>Flow</button>
@@ -249,68 +261,79 @@ if (typeof document !== "undefined") {
           <button data-go="bot"><span class="ic"><svg viewBox="0 0 24 24">${ICON.bot}</svg></span>Copilote</button>
         </div>
         ${low ? `<div class="card alert"><b>Mois creux.</b> Votre versement est maintenu grâce à la réserve, et votre mensualité Flex descend à ${eur(d.pay)}.</div>` : ""}
+        <div class="sect">Vos comptes</div>
+        <div class="card"><div class="label">Réserve Flow</div><div class="big">${eur(d.reserve)}</div><div class="sub">Rémunérée à 1,50 %, disponible à tout moment. ${eur(d.interestRes, 2)} d'intérêts depuis janvier.</div></div>
+        <div class="card"><div class="label">Prêt Flex</div><div class="row"><span>Capital restant</span><b>${eur(d.capital)}</b></div>
+          <div class="bar"><i style="width:${100 - d.capital / state.p.loan * 100}%"></i></div><div class="small">${pct(1 - d.capital / state.p.loan)} remboursé</div></div>`, `
         <div class="sect">Ce mois-ci</div>
         <div class="tx"><span class="dot">€</span><span class="what">Encaissements clients<small>Arrivés sur votre compte</small></span><span class="amt plus">+ ${eur(d.inc)}</span></div>
         <div class="tx"><span class="dot">%</span><span class="what">Charges mises de côté<small>Cotisations et impôts, 25 %</small></span><span class="amt">− ${eur(d.charges)}</span></div>
         <div class="tx"><span class="dot">F</span><span class="what">Mensualité Flex<small>${d.pay ? pct(d.pay / d.inc) + " de vos encaissements" : "Prêt remboursé"}</small></span><span class="amt">− ${eur(d.pay)}</span></div>
         <div class="tx"><span class="dot">R</span><span class="what">Réserve Flow<small>${delta >= 0 ? "Alimentée ce mois-ci" : "Sollicitée ce mois-ci"}</small></span><span class="amt ${delta < 0 ? "plus" : ""}">${sign(-delta)}</span></div>
         <div class="tx"><span class="dot">→</span><span class="what">Versement Flow<small>Votre revenu fixe</small></span><span class="amt plus">= ${eur(d.flow)}</span></div>
-        <div class="sect">Vos comptes</div>
-        <div class="card"><div class="label">Réserve Flow</div><div class="big">${eur(d.reserve)}</div><div class="sub">Rémunérée à 1,50 %, disponible à tout moment. ${eur(d.interestRes, 2)} d'intérêts depuis janvier.</div></div>
-        <div class="card"><div class="label">Prêt Flex</div><div class="row"><span>Capital restant</span><b>${eur(d.capital)}</b></div>
-          <div class="bar"><i style="width:${100 - d.capital / state.p.loan * 100}%"></i></div><div class="small">${pct(1 - d.capital / state.p.loan)} remboursé</div></div>`;
-      sc.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { state.tab = b.dataset.go; render(); sc.scrollTop = 0; });
+        <div class="sect">Vos encaissements sur l'année</div>
+        <div class="card">${barChart(year.map(y => ({ a: y.inc })), { line: state.p.flow, hi: state.m, label: "Encaissements mensuels et versement fixe" })}
+          <div class="legend"><span><i style="background:#cfd3d3"></i>Encaissements</span><span><i style="background:#0f5f52"></i>Versement Flow</span></div></div>`);
+      sc.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
     }
 
     if (t === "bot") {
-      sc.innerHTML = `<div class="small">Réponses préenregistrées pour la démonstration.</div><div class="chat">${state.chat.map(c => `<div class="msg ${c.who}">${c.t}</div>`).join("")}</div>
-        <div class="chips">${FAQ.map((f, i) => `<button data-f="${i}">${f.q}</button>`).join("")}</div>`;
+      sc.innerHTML = `<div class="narrow"><div class="small">Réponses préenregistrées pour la démonstration.</div><div class="chat">${state.chat.map(c => `<div class="msg ${c.who}">${c.t}</div>`).join("")}</div>
+        <div class="chips">${FAQ.map((f, i) => `<button data-f="${i}">${f.q}</button>`).join("")}</div></div>`;
       sc.querySelectorAll("[data-f]").forEach(b => b.onclick = () => say(FAQ[+b.dataset.f].q));
-      sc.scrollTop = sc.scrollHeight;
+      const last = sc.querySelector(".msg.me:last-of-type") || sc.querySelector(".chat").lastElementChild;
+      if (state.chat.length > 1) sc.scrollTop = sc.querySelector(".chat").lastElementChild.offsetTop - 120;
     }
 
     if (t === "flow") {
       const minRes = Math.min(...year.map(y => y.reserve)), ok = minRes >= 0;
-      sc.innerHTML = `
+      sc.innerHTML = two(`
         <div class="card teal"><div class="label">Votre versement fixe</div><div class="big">${eur(state.p.flow)}</div><div class="sub">chaque mois, quel que soit le mois</div></div>
         <div class="card"><label class="sl">Montant du versement <b>${eur(state.p.flow)}</b><input type="range" id="sflow" min="1200" max="3000" step="100" value="${state.p.flow}"></label>
           <div class="sub">${ok ? `<span class="ok">Tenable.</span> Sur douze mois, la réserve ne descend pas sous ${eur(minRes)}.` : `<span class="ko">Trop élevé.</span> La réserve serait à découvert de ${eur(-minRes)} dans l'année.`}</div></div>
+        <div class="card"><div class="label">Réserve en ${mois}</div><div class="big">${eur(d.reserve)}</div>
+          <div class="sub">À vous, rémunérée à 1,50 % brut par an.</div><button class="btn ghost" id="wd">Retirer de la réserve</button><div class="small" id="wdm"></div></div>`, `
         <div class="card"><div class="label">Encaissements et versement, sur l'année</div>${barChart(year.map(y => ({ a: y.inc })), { line: state.p.flow, hi: state.m, label: "Encaissements mensuels et versement fixe" })}
           <div class="legend"><span><i style="background:#cfd3d3"></i>Encaissements</span><span><i style="background:#0f5f52"></i>Versement Flow</span></div></div>
-        <div class="card"><div class="label">Réserve en ${MONTHS[state.m].toLowerCase()}</div><div class="big">${eur(d.reserve)}</div>
-          <div class="sub">À vous, rémunérée à 1,50 % brut par an.</div><button class="btn ghost" id="wd">Retirer de la réserve</button><div class="small" id="wdm"></div></div>`;
-      $("sflow").oninput = e => { state.p.flow = +e.target.value; render(); };
+        <div class="card"><div class="label">Ce que fait Flow en ${mois}</div>
+          <div class="row"><span>Encaissé</span><b>${eur(d.inc)}</b></div>
+          <div class="row"><span>Charges mises de côté</span><b>${eur(d.charges)}</b></div>
+          <div class="row"><span>Versé sur votre compte</span><b>${eur(d.flow)}</b></div>
+          <div class="row"><span>Intérêts de la réserve ce mois-ci</span><b>${eur(d.gain, 2)}</b></div></div>`);
+      $("sflow").oninput = e => { state.p.flow = +e.target.value; render(); $("sflow").focus(); };
       $("wd").onclick = () => { $("wdm").textContent = "Dans l'application réelle, le retrait serait immédiat et sans frais. Rien n'est exécuté dans ce prototype."; };
     }
 
     if (t === "flex") {
       const L = simulateLoan(state.p), F = fixedLoan(state.p.loan, state.p.rate, L.months), share = F.pay / d.inc, shareFlex = d.pay / d.inc;
-      sc.innerHTML = `
-        <div class="card teal"><div class="label">Mensualité de ${MONTHS[state.m].toLowerCase()}</div><div class="big">${eur(d.pay)}</div><div class="sub">${d.pay ? pct(shareFlex) + " de vos encaissements du mois" : "Prêt remboursé"}</div></div>
+      sc.innerHTML = two(`
+        <div class="card teal"><div class="label">Mensualité de ${mois}</div><div class="big">${eur(d.pay)}</div><div class="sub">${d.pay ? pct(shareFlex) + " de vos encaissements du mois" : "Prêt remboursé"}</div></div>
         <div class="card"><div class="label">Le même mois, avec un prêt classique</div>
           <div class="row"><span>Mensualité fixe</span><b>${eur(F.pay)}</b></div>
           <div class="bar dark"><i style="width:${Math.min(100, share * 100)}%"></i></div><div class="small">${pct(share)} de vos encaissements du mois</div></div>
         <div class="card">
           <label class="sl">Montant emprunté <b>${eur(state.p.loan)}</b><input type="range" id="sloan" min="1000" max="6000" step="500" value="${state.p.loan}"></label>
-          <label class="sl">Part des encaissements <b>${pct(state.p.share)}</b><input type="range" id="sshare" min="5" max="20" step="1" value="${state.p.share * 100}"></label>
+          <label class="sl">Part des encaissements <b>${pct(state.p.share)}</b><input type="range" id="sshare" min="5" max="20" step="1" value="${Math.round(state.p.share * 100)}"></label>
+        </div>`, `
+        <div class="card"><div class="label">Votre prêt</div>
           <div class="row"><span>Durée estimée</span><b>${L.months} mois</b></div>
           <div class="row"><span>Intérêts au total</span><b>${eur(L.totalInt)}</b></div>
-          <div class="row"><span>Taux fixe, TAEG</span><b>8 %, 8,30 %</b></div>
-        </div>
+          <div class="row"><span>Capital restant en ${mois}</span><b>${eur(d.capital)}</b></div>
+          <div class="row"><span>Taux fixe, TAEG</span><b>8 %, 8,30 %</b></div></div>
         <div class="card"><div class="label">Encaissements et mensualités, sur l'année</div>${barChart(year.map(y => ({ a: y.inc, b: y.pay })), { hi: -1, label: "Encaissements et mensualités Flex" })}
           <div class="legend"><span><i style="background:#cfd3d3"></i>Encaissements</span><span><i style="background:#36a18b"></i>Mensualité Flex</span></div></div>
-        <div class="small">Prêt accordé par un établissement de crédit partenaire. Un crédit vous engage et doit être remboursé.</div>`;
-      $("sloan").oninput = e => { state.p.loan = +e.target.value; render(); };
-      $("sshare").oninput = e => { state.p.share = +e.target.value / 100; render(); };
+        <div class="small">Prêt accordé par un établissement de crédit partenaire. Un crédit vous engage et doit être remboursé.</div>`);
+      $("sloan").oninput = e => { state.p.loan = +e.target.value; render(); $("sloan").focus(); };
+      $("sshare").oninput = e => { state.p.share = +e.target.value / 100; render(); $("sshare").focus(); };
     }
 
     if (t === "more") {
       const tot = k => year.reduce((s, y) => s + y[k], 0), last = year[11];
-      sc.innerHTML = `
+      sc.innerHTML = two(`
         <h3>Dossier de location</h3>
         <div class="card"><div class="sub">Douze versements de ${eur(state.p.flow)} reçus, sans interruption.</div><button class="btn" id="att">Voir l'attestation</button>
           <div id="attd" hidden><div class="doc" style="margin-top:10px"><div class="stamp">EXEMPLE – DOCUMENT FICTIF</div>
-            <p><b>Attestation de revenu régulier</b></p><p>Titulaire : Camille, graphiste indépendante.<br>Versement mensuel : ${eur(state.p.flow)}, reçu 12 mois sur 12.<br>Réserve moyenne : ${eur(tot("reserve") / 12)}.</p><div class="small">Maquette de démonstration, sans valeur.</div></div></div></div>
+            <p><b>Attestation de revenu régulier</b></p><p>Titulaire : Camille, graphiste indépendante.<br>Versement mensuel : ${eur(state.p.flow)}, reçu 12 mois sur 12.<br>Réserve moyenne : ${eur(tot("reserve") / 12)}.</p><div class="small">Maquette de démonstration, sans valeur.</div></div></div></div>`, `
         <h3>Prévisionnel de l'année</h3>
         <div class="card"><table>
           <tr><td>Encaissements</td><td>${eur(tot("inc"))}</td></tr>
@@ -321,20 +344,21 @@ if (typeof document !== "undefined") {
           <tr><td>Réserve fin décembre</td><td>${eur(last.reserve)}</td></tr>
           <tr><td>Capital Flex restant</td><td>${eur(last.capital)}</td></tr>
         </table></div>
-        <div class="small">Projection fondée sur l'année type de la démonstration.</div>`;
+        <div class="small">Projection fondée sur l'année type de la démonstration.</div>`);
       $("att").onclick = () => { $("attd").hidden = !$("attd").hidden; };
     }
   }
 
-  function say(text) {
-    state.chat.push({ who: "me", t: text }, { who: "bot", t: answer(text) });
-    render();
-  }
-  $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { state.tab = b.dataset.t; render(); $("screen").scrollTop = 0; } };
+  function go(tab) { state.tab = tab; render(); $("screen").scrollTop = 0; }
+  function say(text) { state.chat.push({ who: "me", t: text }, { who: "bot", t: answer(text) }); render(); }
+  $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dataset.t); };
   $("prev").onclick = () => { state.m = (state.m + 11) % 12; render(); };
   $("next").onclick = () => { state.m = (state.m + 1) % 12; render(); };
+  $("info").onclick = () => $("about").showModal();
+  $("close").onclick = () => $("about").close();
   $("ask").onsubmit = e => { e.preventDefault(); const v = $("q").value.trim(); if (v) { $("q").value = ""; say(v.replace(/[<>&]/g, "")); } };
   render();
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 if (typeof module !== "undefined") module.exports = { simulateYear, simulateLoan, fixedLoan, flexPayment, answer, P, INCOME };
 </script>
